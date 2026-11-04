@@ -5,6 +5,7 @@ import {
   type ChangeEvent,
   type ComponentPropsWithoutRef,
   forwardRef,
+  type KeyboardEvent,
   type MouseEvent,
   useState,
 } from "react";
@@ -130,6 +131,49 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
     onChange?.(event, itemValue);
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || max <= 1) return;
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target.type !== "radio")
+      return;
+
+    const { key } = event;
+    const isBack = key === "ArrowLeft" || key === "ArrowUp";
+    const isForward = key === "ArrowRight" || key === "ArrowDown";
+
+    if (!isBack && !isForward) return;
+
+    const currentValue = Number.parseInt(target.value, 10);
+
+    if (isBack && currentValue === 1) {
+      event.preventDefault();
+      const container = event.currentTarget;
+      const radios = container.querySelectorAll<HTMLInputElement>(
+        'input[type="radio"]',
+      );
+      const targetRadio = radios[radios.length - 1];
+      if (targetRadio) {
+        targetRadio.focus();
+        if (!readOnly) {
+          targetRadio.click();
+        }
+      }
+    } else if (isForward && currentValue === max) {
+      event.preventDefault();
+      const container = event.currentTarget;
+      const radios = container.querySelectorAll<HTMLInputElement>(
+        'input[type="radio"]',
+      );
+      const targetRadio = radios[0];
+      if (targetRadio) {
+        targetRadio.focus();
+        if (!readOnly) {
+          targetRadio.click();
+        }
+      }
+    }
+  };
+
   return (
     <div
       ref={ref}
@@ -150,6 +194,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
           clsx(formFieldDescribedBy, ariaDescribedBy) || undefined
         }
         onMouseLeave={() => setHoveredValue(0)}
+        onKeyDown={handleKeyDown}
       >
         {Array.from({ length: max }, (_, index) => {
           const itemValue = index + 1;

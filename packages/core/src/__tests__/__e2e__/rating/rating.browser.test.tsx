@@ -151,6 +151,14 @@ describe("GIVEN a Rating component", () => {
       await expect.element(radio("1 Star")).toHaveFocus();
       await expect.element(radio("1 Star")).toBeChecked();
       expectChange(spy, 1);
+      await userEvent.keyboard("{ArrowUp}");
+      await expect.element(radio("5 Stars")).toHaveFocus();
+      await expect.element(radio("5 Stars")).toBeChecked();
+      expectChange(spy, 5);
+      await userEvent.keyboard("{ArrowDown}");
+      await expect.element(radio("1 Star")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
+      expectChange(spy, 1);
     });
   });
 
@@ -195,6 +203,22 @@ describe("GIVEN a Rating component", () => {
       await expect.element(radio("4 Stars")).toHaveFocus();
       await userEvent.keyboard("{ArrowLeft}");
       await expect.element(radio("3 Stars")).toHaveFocus();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("SHOULD wrap focus around values without changing selection when read-only", async () => {
+      const spy = vi.fn();
+      await renderWithSalt(<ReadOnly defaultValue={1} onChange={spy} />);
+      await userEvent.tab();
+      await expect.element(radio("1 Star")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
+      await userEvent.keyboard("{ArrowLeft}");
+      await expect.element(radio("5 Stars")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
+      expect(spy).not.toHaveBeenCalled();
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.element(radio("1 Star")).toHaveFocus();
+      await expect.element(radio("1 Star")).toBeChecked();
       expect(spy).not.toHaveBeenCalled();
     });
 
