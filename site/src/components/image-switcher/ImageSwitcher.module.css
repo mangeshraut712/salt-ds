@@ -41,3 +41,16 @@
   line-height: var(--salt-text-label-lineHeight);
   color: var(--salt-content-primary-foreground);
 }
+
+/* Keep the original frame and pointer when showing the content annotation. */
+.image:has(> img[src$="/header-block/close-button-only-spacing.png"]) {
+  background: url("/img/patterns/header-block/close-button-only.png") center top / contain no-repeat;
+}
+
+.image > img[src$="/header-block/close-button-only-spacing.png"] {
+  aspect-ratio: 1560 / 358;
+  object-fit: cover;
+  object-position: top;
+  /* Only the content area inside the frame changes between the two exports. */
+  clip-path: inset(36% 33% 20% 33%);
+}
